@@ -2,7 +2,7 @@ version 0.16.0
 20097 Scripts/lpr_audio.lua
 19141 Scripts/lpr_book.lua
 66365 Scripts/lpr_client.lua
-43613 Scripts/lpr_config.lua
+44482 Scripts/lpr_config.lua
 66601 Scripts/lpr_ev.lua
 29340 Scripts/lpr_ev_body.lua
 31575 Scripts/lpr_ev_world.lua
@@ -20,11 +20,12 @@ version 0.16.0
 20392 Scripts/lpr_evm_weapons.lua
 25928 Scripts/lpr_game.lua
 3836 Scripts/lpr_lobby.lua
-3387 Scripts/lpr_main.lua
+3636 Scripts/lpr_main.lua
 18057 Scripts/lpr_marks.lua
 7394 Scripts/lpr_medic.lua
 32696 Scripts/lpr_menu.lua
 4512 Scripts/lpr_net.lua
+82014 Scripts/lpr_probe.lua
 9814 Scripts/lpr_recap.lua
 12219 Scripts/lpr_roletext.lua
 4435 Scripts/lpr_screens.lua

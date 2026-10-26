@@ -67,6 +67,11 @@ local ok, err = pcall(function()
     require("lpr_ev").install_client()          -- the random events: every machine's part
     Tablet.install(Client.role, Client.on_role_change, Client.status)
     Lobby.install(Server, { Menu, Tablet })
+    -- The host's measuring kit: loaded only when config.txt holds its hidden line (lpr_probe.lua)
+    local probe = C.hidden("probe")
+    if probe then
+        U.try("sonde", function() require("lpr_probe").install(probe, Client.role) end)
+    end
     if problem then
         U.after(20, "avis d'installation", function() G.say(S.INSTALL_BROKEN, S.COLOR.bad) end)
     end

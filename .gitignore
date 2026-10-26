@@ -23,5 +23,5 @@ LPRoles-son-*
 
 # Divers
 __pycache__/
-/.omc/
+.omc/
 /.gstack/
