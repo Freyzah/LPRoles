@@ -2,6 +2,8 @@
 -- are or around another player (or at a spot of the building), fading with the distance; the
 -- random events' sounds (one slot each, used again from one sound to the next); and sounds of
 -- the game itself, placed at a spot or heard as they are.
+-- What is kept from one sound to the next (a player, a component) belongs to the world it was
+-- made in (G.world_mark): once that world is gone, it is only forgotten, never called.
 local U = require("lpr_util")
 local C = require("lpr_config")
 local G = require("lpr_game")
@@ -19,7 +21,7 @@ local sound_around_on, sound_around_off
 -- sounds share one ("sfx"), the Fée's flight has its own ("flight") so that both are heard;
 -- so have the sound of a hypnosis ("hypno") and the sounds that come from somebody else's
 -- deed ("event"), which a power used meanwhile must not cut.
-local medias = {}            -- channel -> { owner, comp, player }
+local medias = {}            -- channel -> { owner, comp, player, world }
 
 -- The player's own volume for the mod's sounds, given to a sound component (and to the
 -- engine's sound source inside it) before each sound.
@@ -52,8 +54,13 @@ play_sound = function(name, setting, seconds, channel, fade_in)
     local path = sound_file(name)
     local mec = G.local_mec()
     if not path or not mec then return false end
-    -- a player and a sound component on the local character (new character: new ones)
+    -- a player and a sound component on the local character (new character: new ones; those of
+    -- a world gone are forgotten)
     local media = medias[channel]
+    if media and not G.same_world(media.world) then
+        medias[channel] = nil
+        media = nil
+    end
     if not media or media.owner ~= mec:GetAddress() or not U.valid(media.comp) or not U.valid(media.player) then
         if media and media.owner == mec:GetAddress() and U.valid(media.comp) then
             U.try("son", function() media.comp:K2_DestroyComponent(mec) end)
@@ -70,7 +77,7 @@ play_sound = function(name, setting, seconds, channel, fade_in)
         U.set(comp, "MediaPlayer", player)       -- a real reference: keeps the player alive
         comp:SetMediaPlayer(player)
         pcall(function() comp:SetActive(true, false) end)
-        media = { owner = mec:GetAddress(), comp = comp, player = player }
+        media = { owner = mec:GetAddress(), comp = comp, player = player, world = G.world_mark() }
         medias[channel] = media
     end
     -- a new source each time: it only has to live until the player has opened it
@@ -89,7 +96,7 @@ end
 -- Stops the sound a player is playing.
 stop_sound = function(channel)
     local media = medias[channel or "sfx"]
-    if media and U.valid(media.player) then media.player:Close() end
+    if media and G.same_world(media.world) and U.valid(media.player) then media.player:Close() end
 end
 
 -- The short sound that answers an attempt to use a power: "ok" when it starts, "fail" when
@@ -152,7 +159,7 @@ sound_around_on = function(mec, name, setting, seconds, spot, range)
     -- not attached (second argument) when it is placed at a spot: it then stays there
     local comp = mec:AddComponentByClass(comp_class, spot ~= nil, t, false)
     if not U.valid(comp) then return nil end
-    local rec = { mec = mec, comp = comp }
+    local rec = { mec = mec, comp = comp, world = G.world_mark() }
     local set, tuned = { false, false }, { false, false }   -- for the component, for its sound source
     local playing = U.try("son autour d'un joueur", function()
         pcall(function() comp:SetActive(false, false) end)
@@ -188,7 +195,7 @@ sound_around_on = function(mec, name, setting, seconds, spot, range)
 end
 
 sound_around_off = function(rec)
-    if not rec then return end
+    if not rec or not G.same_world(rec.world) then return end       -- gone with its world: forgotten
     if U.valid(rec.player) then pcall(function() rec.player:Close() end) end
     if U.valid(rec.comp) and U.valid(rec.mec) then
         U.try("son autour d'un joueur : retrait", function() rec.comp:K2_DestroyComponent(rec.mec) end)
@@ -252,7 +259,7 @@ local slots = {}             -- slot -> { rec = what sound_around_on gave, targe
 local function release(channel)
     local media = medias[channel]
     medias[channel] = nil
-    if not media then return end
+    if not media or not G.same_world(media.world) then return end
     if U.valid(media.player) then pcall(function() media.player:Close() end) end
     local mec = G.local_mec()
     if U.valid(media.comp) and mec and media.owner == mec:GetAddress() then
@@ -271,6 +278,7 @@ end
 local function replay(rec, name)
     local path = sound_file(name)
     local source_class = StaticFindObject("/Script/MediaAssets.FileMediaSource")
+    if not G.same_world(rec.world) then return false end
     if not path or not U.valid(source_class) or not U.valid(rec.comp) or not U.valid(rec.player) then return false end
     return U.try("son d'évènement", function()
         set_volume(rec.comp)
@@ -302,7 +310,9 @@ local function slot_play(slot, name, how)
     local target = spot and string.format("%d,%d,%d", U.round(spot.X), U.round(spot.Y), U.round(spot.Z))
         or owner:GetAddress()
     local s = slots[slot]
-    if s and s.target == target and U.valid(s.rec.comp) and replay(s.rec, name) then return true end
+    if s and s.target == target and G.same_world(s.rec.world) and U.valid(s.rec.comp) and replay(s.rec, name) then
+        return true
+    end
     if s then
         slots[slot] = nil
         sound_around_off(s.rec)

@@ -1345,7 +1345,7 @@ function EV.client_reset(reason)
     A.slots_clear()
     for slot, s in pairs(CL.sirens) do
         CL.sirens[slot] = nil
-        if U.valid(s.alarm) then W.siren(s.alarm, false) end
+        if G.same_world(s.world) and U.valid(s.alarm) then W.siren(s.alarm, false) end
     end
     CL.sounds, CL.glows = {}, {}
     if CL.cams then
@@ -1487,14 +1487,19 @@ local function on_sound(slot, name, mode, idx, x, y, z, inner, falloff, period)
 end
 
 -- A box's siren on this machine: `on` seconds of sound, `off` seconds of silence (0: always on,
--- sounded again every 5 s), for `total` seconds.
+-- sounded again every 5 s), for `total` seconds. The box belongs to the world it was found in
+-- (s.world): once that world is gone, it is only forgotten, never called.
 local function siren_stop(slot)
     local s = CL.sirens[slot]
     CL.sirens[slot] = nil
-    if s and U.valid(s.alarm) then W.siren(s.alarm, false) end
+    if s and G.same_world(s.world) and U.valid(s.alarm) then W.siren(s.alarm, false) end
 end
 
 local function siren_step(slot, s, now)
+    if not G.same_world(s.world) then
+        CL.sirens[slot] = nil
+        return
+    end
     if now >= s.ends then return siren_stop(slot) end
     if not U.valid(s.alarm) then
         if now < (s.find_at or 0) then return end
@@ -1519,7 +1524,8 @@ local function on_siren(slot, on, x, y, z, on_t, off_t, total_t)
     siren_stop(slot)
     local now = U.now()
     local s = { at = U.vec(tonumber(x) or 0, tonumber(y) or 0, tonumber(z) or 0), on = (tonumber(on_t) or 10) / 10,
-                off = (tonumber(off_t) or 0) / 10, ends = now + (tonumber(total_t) or 100) / 10, next = now, phase = "off" }
+                off = (tonumber(off_t) or 0) / 10, ends = now + (tonumber(total_t) or 100) / 10, next = now, phase = "off",
+                world = G.world_mark() }
     CL.sirens[slot] = s
     CL.dirty = true
     siren_step(slot, s, now)

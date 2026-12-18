@@ -2,6 +2,9 @@
 -- seen through walls, the Shérif's green sphere over the safe person and the access card
 -- shown to the Shérif, and the random events' marks and lights (lpr_ev.lua). Each is drawn on
 -- that player's machine only.
+-- Everything drawn belongs to the world it was drawn in (rec.world, G.world_mark): once that
+-- world is gone (the map left, or loaded again), it is only forgotten, never called nor
+-- checked, since the engine has already destroyed it.
 local U = require("lpr_util")
 local G = require("lpr_game")
 
@@ -23,7 +26,7 @@ local tracked = nil          -- { mec, parts = { components } }
 local function track_off()
     local t = tracked
     tracked = nil
-    if not t then return end
+    if not t or not G.same_world(t.world) then return end
     for _, c in ipairs(t.parts) do
         if U.valid(c) and U.valid(t.mec) then
             U.try("fin de traque", function() c:K2_DestroyComponent(t.mec) end)
@@ -43,7 +46,7 @@ local function on_track(idx, tenths)
         U.log("Traqueur : silhouette impossible (%s)", (not mat) and "matériau introuvable" or "élément introuvable")
         return
     end
-    local rec = { mec = mec, parts = {} }
+    local rec = { mec = mec, parts = {}, world = G.world_mark() }
     tracked = rec
     -- the part of the character that turns with the player (its position never turns)
     local turning = U.get(mec, "Orientation", nil)
@@ -96,7 +99,7 @@ local safe_orb = nil         -- { orb, original }
 local function orb_restore()
     local rec = safe_orb
     safe_orb = nil
-    if rec and U.valid(rec.orb) and U.valid(rec.original) then
+    if rec and G.same_world(rec.world) and U.valid(rec.orb) and U.valid(rec.original) then
         U.try("sphère", function() rec.orb:SetMaterial(0, rec.original) end)
     end
 end
@@ -110,7 +113,7 @@ local function orb_green(mec, secs)
         if not U.valid(original) then return end
         local mid = orb:CreateDynamicMaterialInstance(0, original, FName("None"))
         if not U.valid(mid) then return end
-        local rec = { orb = orb, original = original }
+        local rec = { orb = orb, original = original, world = G.world_mark() }
         safe_orb = rec
         U.after(secs + 1, "sphère verte", function()
             if safe_orb == rec then orb_restore() end
@@ -150,6 +153,7 @@ local FOLLOW_STEP, FIND_STEP, FIND_RADIUS = 0.25, 0.5, 150
 local marks = {}             -- slot -> { mec, parts = { { c, z } }, follow = { name, at, actor, found_at, moved_at } }
 
 local function parts_off(rec)
+    if not G.same_world(rec.world) then return end        -- gone with its world: forgotten
     for _, p in ipairs(rec.parts) do
         local c = p.c
         if U.valid(c) and U.valid(rec.mec) then
@@ -180,7 +184,7 @@ local function mark(slot, on, x, y, z, color, walls, shape, follow)
     end
     local rgb = K.COLORS[color] or K.COLORS.white
     local at = { X = (tonumber(x) or 0) + 0.0, Y = (tonumber(y) or 0) + 0.0, Z = (tonumber(z) or 0) + 0.0 }
-    local rec = { mec = mec, parts = {}, visible = true }
+    local rec = { mec = mec, parts = {}, visible = true, world = G.world_mark() }
     marks[slot] = rec
     if follow then rec.follow = { name = follow, at = at, found_at = -10, moved_at = -10 } end
     for _, part in ipairs(SHAPE_PARTS[shape] or SHAPE_PARTS.both) do
@@ -231,8 +235,10 @@ end
 local function find_item(name, at)
     local best, best_d = nil, FIND_RADIUS
     for _, w in ipairs(FindAllOf("WorldItem_C") or {}) do
+        -- an item without data gives an empty handle, not nil: its name is never asked
         local d = U.valid(w) and U.get(w, "Data", nil) or nil
-        local ok, n = pcall(function() return d:GetFName():ToString() end)
+        local ok, n = false, nil
+        if U.valid(d) then ok, n = pcall(function() return d:GetFName():ToString() end) end
         if ok and n == name then
             local p = G.location(w)
             local dist = p and U.dist(p, at) or math.huge
@@ -253,9 +259,11 @@ end
 
 -- Ten times a second (lpr_ev.lua): the marks that follow an item are put back on it.
 local function follow_tick(now)
-    for _, rec in pairs(marks) do
+    for slot, rec in pairs(marks) do
         local f = rec.follow
-        if f and now - f.moved_at >= FOLLOW_STEP then
+        if f and now - f.moved_at >= FOLLOW_STEP and not G.same_world(rec.world) then
+            marks[slot] = nil                     -- gone with its world: forgotten, nothing called
+        elseif f and now - f.moved_at >= FOLLOW_STEP then
             f.moved_at = now
             if not U.valid(f.actor) then
                 if f.actor ~= nil then
@@ -301,12 +309,12 @@ end
 -- A light on a player's character (what the Fée's light is made of: lpr_client.lua), or at a
 -- spot, on this machine only. Intensity on the engine's scale: the Fée's light is 8000 for a
 -- reach of 350 cm; a value under 50 is taken in thousands (8 is 8000).
-local lights = {}            -- slot -> { owner, comp, base }
+local lights = {}            -- slot -> { owner, comp, base, world }
 
 local function light_off(slot)
     local rec = lights[slot]
     lights[slot] = nil
-    if rec and U.valid(rec.comp) and U.valid(rec.owner) then
+    if rec and G.same_world(rec.world) and U.valid(rec.comp) and U.valid(rec.owner) then
         local c = rec.comp
         U.try("lumière : retrait", function() c:K2_DestroyComponent(rec.owner) end)
     end
@@ -331,7 +339,7 @@ local function make_light(slot, owner, loose, translation, color, radius, intens
         pcall(function() light:SetLightColor({ R = rgb[1], G = rgb[2], B = rgb[3], A = 1.0 }, true) end)
     end)
     if not U.valid(light) then return nil end
-    lights[slot] = { owner = owner, comp = light, base = level }
+    lights[slot] = { owner = owner, comp = light, base = level, world = G.world_mark() }
     return light
 end
 
@@ -351,12 +359,16 @@ end
 -- A light's strength, as a share of the one it was made with (a pulse: 0 to 1).
 local function light_level(slot, share)
     local rec = lights[slot]
+    if rec and not G.same_world(rec.world) then
+        lights[slot] = nil                        -- gone with its world: forgotten
+        return
+    end
     if not rec or not U.valid(rec.comp) then return end
     local c = rec.comp
     pcall(function() c:SetIntensity(rec.base * share + 0.0) end)
 end
 
--- Every mark of the random events and every light: off (the Shérif's card stays).
+-- Every mark of the random events ("e1" to "e4") and every light: off (the Shérif's card stays).
 local function events_off()
     for slot in pairs(marks) do
         if slot ~= "card" then mark_off(slot) end

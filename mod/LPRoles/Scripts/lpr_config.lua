@@ -351,13 +351,6 @@ local LEGACY_PLANT = { dream_plant = "dreamer_item", fairy_plant = "fairy_item" 
 -- The two keys each player chooses: they cannot be the same one.
 local KEY_TWIN = { use_key = "power_key", power_key = "use_key" }
 
--- Settings config.txt may hold that the LPROLES tab never shows (they are not in C.DEFS): each
--- is kept as the text written after "=", and written back as it was read, so that saving from
--- the menu keeps it; a file without the line never gets it. "probe": the host's measuring kit
--- (lpr_probe.lua), loaded only when this line asks for it.
-local HIDDEN = { probe = true }
-local hidden = {}
-
 C.values = {}
 C.revision = 0      -- grows at every change, so the menu knows when to show the values again
 C.path = U.MOD_DIR .. "/config.txt"
@@ -374,11 +367,6 @@ end
 
 function C.get(key)
     return C.values[key]
-end
-
--- The text of a hidden setting's line ("oui", "3"...), or nil when config.txt has none.
-function C.hidden(key)
-    return hidden[key]
 end
 
 -- Number of an item setting's value (0 = none, 1-5 plants, 6-9 fish).
@@ -434,13 +422,10 @@ function C.load()
         return
     end
     local seen, old = {}, {}
-    hidden = {}
     for line in f:lines() do
         local k, v = line:match("^%s*([%w_]+)%s*=%s*(.-)%s*$")
         local def = k and by_key[k]
-        if k and HIDDEN[k] then
-            hidden[k] = v
-        elseif def then
+        if def then
             seen[k] = true
             local parsed = parse(def, v)
             if parsed ~= nil then
@@ -494,11 +479,6 @@ function C.save()
         local choices = d.kind == "choice" and (" (" .. table.concat(d.choices, ", ") .. ")") or ""
         f:write(string.format("# %s - %s%s\n%s = %s\n", d.group, d.label, choices, d.key, tostring(C.values[d.key])))
     end
-    -- the hidden lines read at the start, as they were, with no comment
-    local keys = {}
-    for k in pairs(hidden) do keys[#keys + 1] = k end
-    table.sort(keys)
-    for _, k in ipairs(keys) do f:write(string.format("%s = %s\n", k, hidden[k])) end
     f:close()
     return true
 end

@@ -1,6 +1,6 @@
 # LPRoles — rôles supplémentaires pour LOCKDOWN Protocol
 
-Version 0.16.0, **jamais lancée en jeu**, pas encore installée. **Pas encore publiée** : la dernière version publiée sur GitHub (https://github.com/Freyzah/LPRoles) est la 0.13.1, c'est elle que reçoit la mise à jour automatique. Ce document décrit la 0.16.0.
+Version 0.16.1, **jamais lancée en jeu**, préparée pour être publiée sur GitHub (https://github.com/Freyzah/LPRoles). Avant elle, la dernière version publiée est la 0.13.1 : c'est elle que reçoit la mise à jour automatique tant que la 0.16.1 n'est pas publiée. Ce document décrit la 0.16.1.
 
 À partir de la 0.9.0, le mod se met à jour tout seul au lancement du jeu (voir « Mise à jour automatique »). Vos amis installent la 0.9.0 une dernière fois à la main, avec l'archive complète `LPRoles-<version>-pour-les-joueurs.zip` (ou celle de la 0.9.0, qui se mettra à jour seule).
 
@@ -71,6 +71,7 @@ Version 0.16.0, **jamais lancée en jeu**, pas encore installée. **Pas encore p
 - **Essai seul de l'utilisateur (0.15.0)** : l'encyclopédie s'affiche sur le grand écran, mais le texte est beaucoup trop grand (coupé à gauche, à droite et en haut). L'utilisateur la veut commune à tous, tournée avec les boutons de l'ordinateur et non avec des touches.
 - **0.15.1** : encyclopédie commune à tous, tournée avec les flèches de l'ordinateur des tutoriels ; police adaptée à l'écran. **Jamais lancée en jeu.** Installée le 22 octobre (jeu fermé), pas publiée.
 - **0.16.0** : douze nouveaux évènements aléatoires remplacent les cinq de la 0.15.0, sur un nouveau socle (groupe ÉVÈNEMENTS, plus un groupe ÉV. par évènement) ; réglage personnel « Sons des évènements ». **Jamais lancée en jeu.** Installée le 22 octobre (jeu fermé), pas publiée.
+- **0.16.1** : corrections (aucun pouvoir pendant une mort déjà en route, second essai pour retuer un corps nettoyé relevé, recrutement pendant la protection de l'Ange gardien, plus aucun appel sur les objets d'une carte quittée, Aimantés plus léger, sons préparés plus vite), et tout ce qui s'est accumulé depuis la 0.13.1 (0.14.0 à 0.16.0). Préparée pour la publication, avec une section du journal des versions qui reprend le tout. **Jamais lancée en jeu.**
 
 ## Ce qui est installé
 

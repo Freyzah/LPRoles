@@ -254,6 +254,7 @@ end
 
 -- The short name of a data asset ("DA_FoodCan"), "" when it cannot be read.
 function W.data_name(data)
+    if not U.valid(data) then return "" end         -- the name of no object crashes the game
     local ok, n = pcall(function() return data:GetFName():ToString() end)
     return (ok and type(n) == "string") and n or ""
 end

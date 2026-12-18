@@ -222,10 +222,17 @@ M.client = {
         if now < (run.check_at or 0) then return end
         run.check_at = now + 0.25
         local me, near = cx.me(), false
-        local here = me and run.set and run.set[cx.my_idx()] and not cx.ghost() and G.is_alive(me) and G.location(me)
+        local mine = cx.my_idx()
+        local here = me and run.set and run.set[mine] and not cx.ghost() and G.is_alive(me) and G.location(me)
         if here then
+            -- the characters found once per look (cx.mec searches every object at each call)
+            local byidx = {}
+            for _, m in ipairs(G.all_mecs()) do
+                local k = G.player_index(m)
+                if byidx[k] == nil then byidx[k] = m end
+            end
             for i in pairs(run.set) do
-                local m = (not cx.is_me(i)) and cx.mec(i) or nil
+                local m = (i ~= mine) and byidx[i] or nil
                 local p = m and G.location(m)
                 if p and (p.X - here.X) ^ 2 + (p.Y - here.Y) ^ 2 <= WARN * WARN and math.abs(p.Z - here.Z) <= DZ then
                     near = true

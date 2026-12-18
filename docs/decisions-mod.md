@@ -1359,7 +1359,7 @@ L'utilisateur a retenu, parmi mes propositions : Médium, Ange gardien, Taupe, T
   3. Des groupes qui se déplient au clic sur leur titre. Les titres du jeu ne sont pas cliquables ; il faudrait d'autres gadgets que ceux du menu.
   4. Plusieurs onglets. Chaque onglet déplace ceux du jeu dans la colonne (D-menu) : trop de manipulations pour un gain égal.
 - **Ordre :** MES RÉGLAGES, TEST, GÉNÉRAL, RÔLES ACTIFS, puis les rôles par ordre alphabétique (sans tenir compte des accents) : avec 24 rôles, on sait de quel côté tourner, et la flèche gauche boucle vers la fin de l'alphabet. TEST est à un clic ; si un rôle est forcé pour l'hôte, l'onglet s'ouvre dessus.
-- **RÔLES ACTIFS :** un groupe de plus, qui réunit les 24 interrupteurs. Sans lui, activer ou couper plusieurs rôles demanderait de visiter chaque groupe : ce serait pire qu'avant. Chaque interrupteur a donc deux rangées (ici et dans le groupe du rôle) ; un clic sur l'une réécrit l'autre.
+- **RÔLES ACTIFS :** un groupe de plus, qui réunit les 24 interrupteurs. Sans lui, activer ou couper plusieurs rôles demanderait de parcourir chaque groupe : ce serait pire qu'avant. Chaque interrupteur a donc deux rangées (ici et dans le groupe du rôle) ; un clic sur l'une réécrit l'autre.
 - **« Rôle forcé pour l'hôte » :** ses 24 choix passent aussi en ordre alphabétique, puisque l'utilisateur le change à chaque essai.
 - **Groupe retenu** d'un menu à l'autre pendant le lancement (le menu est reconstruit à chaque partie) ; pas enregistré dans `config.txt`.
 - **Les joueurs qui ne sont pas hôtes** gardent leur page d'avant (leur rôle, puis MES RÉGLAGES) : elle est courte.
@@ -1693,7 +1693,7 @@ L'utilisateur a retenu, parmi mes propositions : Médium, Ange gardien, Taupe, T
   8. une dernière ligne coupée du fichier aurait abîmé la partie suivante ;
   9. l'hôte ne recevait plus son message d'accueil dans le lobby ;
   10. un Revenant pouvait écourter sa propre apparition pendant l'évènement des fantômes (réglages modifiés seulement).
-- **Contre-vérification des corrections** (2 agents : une correction après l'autre, puis une chasse aux nouveaux défauts) : 8 corrections confirmées complètes, 2 complétées ensuite :
+- **Contre-vérification des corrections** (2 agents : une correction après l'autre, puis une recherche de nouveaux défauts) : 8 corrections confirmées complètes, 2 complétées ensuite :
   - un joueur qui rejoint un autre hôte, un hôte sans le mod ou une partie seule ne garde plus le récapitulatif, les statistiques ni les pages de l'hôte précédent (effacés à chaque nouvelle connexion ; un hôte avec le mod les renvoie) ;
   - un mort relevé pendant l'évènement « Les morts se montrent » cesse d'être montré comme fantôme, comme un Revenant relevé pendant son apparition.
 - **Ce que les agents ne peuvent pas faire :** lancer le jeu. Tout ce qui est noté « non vérifiable sans le jeu » reste à essayer.
@@ -1885,3 +1885,20 @@ L'utilisateur a retenu, parmi mes propositions : Médium, Ange gardien, Taupe, T
   - avec « Consigne du fouillé » à 0, le secours de l'hôte pour vider un sac reconnaissait l'objet à son seul type : un objet du même type remis dans le sac dans la seconde et demie retombait. Il regarde maintenant si un nouvel objet de ce type est apparu au sol.
 - **Contrôles :** syntaxe et portée (`luacheck.py`), noms du jeu (`verify_mod.py`), bandeaux (`banners.py`, qui refuse aussi « bâtiment »), pages, essais de la mise à jour, construction de l'archive. **Jamais lancé en jeu.**
 - **Version :** 0.16.0. Installée le 22 octobre (jeu fermé), copie identique aux sources (68 fichiers). Pas publiée.
+
+## D143 — Version 0.16.1 (19 décembre 2026)
+
+- **Demande :** une version à publier pour jouer entre amis, avec tout ce qui est prêt.
+- **Ce qui part :** tout ce qui s'est accumulé depuis la 0.13.1, la dernière version publiée : 0.14.0 à 0.14.2 (écrans de début et de fin, récapitulatif, groupe TEST), 0.15.0 et 0.15.1 (encyclopédie commune, statistiques), 0.16.0 (les douze évènements, D129 à D142). La section 0.16.1 du journal des versions reprend le tout, en langage de joueur ; les sections 0.14.0 à 0.16.0 sont marquées « publiée avec la 0.16.1 », pour que la page de la version n'ait qu'une section.
+- **Corrections propres à la 0.16.1 :**
+  1. **Aucun pouvoir pendant une mort déjà en route** (`death_pending`) : poison, Liés et corps nettoyé relevé posent `P.dying_until` (3 s) ; la touche de pouvoir et les yeux du Rêveur sont refusés jusque-là, comme pendant une mort d'évènement (`EV.dying`). Un envol ou un rêve lancé entre-temps faisait du joueur un fantôme sur sa machine, et le jeu ignorait la mort demandée.
+  2. **Corps nettoyé relevé :** la mort est demandée une seconde fois à 1,8 s si la première n'a pas pris, comme pour les Liés.
+  3. **Recrutement pendant la protection de l'Ange gardien :** la liste des employés du jeu est réécrite dans le même passage (`game.guard_now`), et non jusqu'à 0,5 s plus tard : une mort entre-temps trouvait la liste sans ce joueur vivant.
+  4. **Protection levée :** le test de fin de partie du jeu n'est plus relancé quand la partie est déjà en train de finir.
+  5. **Objets d'une carte quittée :** quand la carte est quittée ou rechargée, le moteur libère tous ses objets, et un appel sur l'un d'eux peut tuer le jeu, `pcall` ou non. `G.world_mark` et `G.same_world` (`lpr_game.lua`, l'horloge du monde `GetRealTimeSeconds`) disent si le monde est toujours le même ; les silhouettes, la sphère du Shérif, les marques, les lumières, les sons et les sirènes d'un monde disparu sont seulement oubliés.
+  6. **Objet sans données :** son nom n'est plus demandé (`W.data_name`, et la recherche d'un objet que suit une marque).
+  7. **Aimantés :** les personnages sont cherchés une fois par passage, et non une fois par joueur.
+  8. **Sons :** la copie d'un son (sa durée, ses fondus) lit et écrit les échantillons par blocs de 256 trames : beaucoup plus rapide.
+- **Outils :** `deploy.py` laisse hors de `manifest.txt` un script que git ne suit pas, et refuse de construire la publication s'il en reste un ; la publication sur GitHub vérifie que l'étiquette est sur `main` et que chaque script requis est dans le dépôt. `verify_mod.py` contrôle aussi chaque objet du moteur nommé en entier, chaque classe du moteur cherchée par son nom court, et l'existence des champs du moteur dans l'exécutable du jeu.
+- **Contrôles :** syntaxe et portée (`luacheck.py`), noms du jeu (`verify_mod.py`), bandeaux (`banners.py`), pages (avec les touches par défaut et avec SOURIS 4, SOURIS 5), essais de la mise à jour (`test_update.py`), construction de la publication (`deploy.py --release-assets … --expect 0.16.1`). **Jamais lancé en jeu.**
+- **Version :** 0.16.1. Pas installée, pas publiée : l'étiquette `v0.16.1` est à poser sur `main`, avec l'accord de l'utilisateur.

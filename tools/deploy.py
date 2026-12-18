@@ -13,7 +13,7 @@ Usage: python deploy.py            -> install UE4SS if missing, then (re)copy th
 
 The game folder is read from tools/dossier-du-jeu.txt (see lp/gamedir.py).
 """
-import filecmp, hashlib, os, re, shutil, sys, zipfile
+import filecmp, hashlib, os, re, shutil, subprocess, sys, zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..")
@@ -86,19 +86,42 @@ def source_version():
             return line.split('"')[1]
     return "?"
 
-def write_manifest():
+def untracked_files():
+    """The mod's files as published (source_files) that git does not follow, with / ("Scripts/x.lua"), or
+    None without git (not a repository, no git)."""
+    try:
+        out = subprocess.run(["git", "ls-files", "-z", "--", "."], cwd=MOD_SRC, capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    tracked = {p for p in out.decode("utf-8", "replace").split("\0") if p}
+    return [key for _, key in source_files() if key != "manifest.txt" and key not in tracked]
+
+def write_manifest(release=False):
     """manifest.txt in the mod's source: its version, the size of every script and the checksum of every
     sound. The mod compares the sizes with what is really there when it loads (a copy gone wrong is then
     told); an update compares the checksums to tell the mod's own sounds, which it may replace, from the
     ones a player put in their place. It is written again at every run of this script: a script edited
     afterwards and copied by hand, without running this script, would be reported as an incomplete
-    installation."""
+    installation. A script git does not follow (a new file not added yet) is installed and packed all
+    the same, but left out of the list, and named: "git add" it, then run this script again.
+    release (--release-assets): any file of the mod git does not follow stops it, named, since the
+    published archive is built from the repository alone and would lack it."""
     scripts = os.path.join(MOD_SRC, "Scripts")
     version = source_version()
     lines = ["version " + version]
+    untracked = untracked_files()
+    if release and untracked:
+        sys.exit("Fichiers du mod hors de git : " + ", ".join(untracked)
+                 + ". « git add » (ou les retirer), puis relancer : la publication en manquerait.")
+    left = set(untracked or ())
     for name in sorted(os.listdir(scripts)):
         if name.endswith(".lua"):
+            if "Scripts/" + name in left: continue
             lines.append(f"{os.path.getsize(os.path.join(scripts, name))} Scripts/{name}")
+    skipped = sorted(k for k in left if k.startswith("Scripts/"))
+    if skipped:
+        print("ATTENTION, manifest.txt : hors de git, donc hors de la liste : " + ", ".join(skipped)
+              + " (« git add », puis relancer)")
     sounds = os.path.join(MOD_SRC, "sounds")
     for name in sorted(os.listdir(sounds)):
         if is_generated(name): continue
@@ -241,7 +264,7 @@ if __name__ == "__main__":
     args = sys.argv[1:]
     if "--release-assets" in args:
         before = open(os.path.join(MOD_SRC, "manifest.txt"), "rb").read()
-        version = write_manifest()
+        version = write_manifest(release=True)
         if "--expect" in args and args[args.index("--expect") + 1] != version:
             sys.exit(f"Les sources sont en version {version}, pas {args[args.index('--expect') + 1]}")
         # on GitHub (--expect) the published files must be the committed ones, manifest.txt included

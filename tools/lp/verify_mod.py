@@ -10,7 +10,7 @@
 Usage: python verify_mod.py
 """
 import glob, os, re, sys
-import luacheck
+import gamedir, luacheck
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
@@ -263,6 +263,8 @@ NATIVE_FUNCTIONS = [
     # --- GAZ (gas): a light's size
     "/Script/Engine.PointLightComponent.SetSourceRadius",
     # --- SOLEIL (sun): the frame's (SpawnSound2D, AudioComponent.Stop)
+    # the world's clock: whether the map was left since the mod kept its objects (lpr_game.lua)
+    "/Script/Engine.GameplayStatics.GetRealTimeSeconds",
 ]
 NATIVE_OBJECTS = ["/Script/UMG.ScrollBox", "/Script/UMG.VerticalBox", "/Script/UMG.TextBlock",
                   "/Script/UMG.WrapBox", "/Script/UMG.Border", "/Script/MediaAssets.MediaPlayer",
@@ -354,94 +356,6 @@ CLASSES = [("Mec_C", "/game/character/mec"), ("GM_C", "/game/gameplay/gm"),
            # --- PANNE (blackout): the machines of the fast restart (the other three are above)
            ("Centrifuge_C", "/game/world/tasks/task_plants/centrifuge"), ("Analyzer_C", "/game/world/tasks/task_plants/analyzer"),
            ("ContainerCleaner_C", "/game/world/tasks/task_plants/containercleaner")]
-
-# ---------------------------------------------------------------- the host's measuring kit (lpr_probe.lua)
-# Hidden: lpr_main.lua loads it only when config.txt holds the line "probe = ..." (checked in step 4).
-# Every game name it uses is in this one block.
-DUMPS.update({"LockedDoor": "World__LockedDoor__Locked_Door", "DoorUnlocker": "World__LockedDoor__Door_Unlocker",
-              "TutoMannequin": "World__TutoRoom__Tuto_Mannequin"})
-# the voice: the character's own microphone, and a voice it hears (hooked on this machine)
-PROBE_MIC = "BndEvt__Mec_AudioCapture_K2Node_ComponentBoundEvent_0_OnSynthEnvelopeValue__DelegateSignature"
-PROBE_HEARD = "BndEvt__Mec_EnvelopeFollowerListener_K2Node_ComponentBoundEvent_1_OnEnvelopeFollowerUpdate__DelegateSignature"
-FUNCTIONS += [("Mec", PROBE_MIC, 1, ""), ("Mec", PROBE_HEARD, 1, ""), ("Mec", "Net Step Sound", 1, "Server")]
-FIRST_PARAM.update({("Mec", PROBE_MIC): "EnvelopeValue", ("Mec", PROBE_HEARD): "EnvelopeValue",
-                    ("Mec", "Net Step Sound"): "Step Speed"})
-PROPERTIES += [
-    ("Mec", "Camera"), ("Mec", "Envelope Value"), ("Mec", "Envelope Value 2"), ("Mec", "VOIP"), ("Mec", "SkM Body"),
-    ("Mec", "New Menu"), ("NewMenu", "Menu Open"), ("Mec", "Net Stance"),
-    ("TutoMannequin", "SkM Body"), ("LockedDoor", "Open"), ("DoorUnlocker", "State"), ("DoorUnlocker", "Doors"),
-    ("Music", "State"), ("AlarmButton", "Sector"), ("AlarmButton", "State"), ("AlarmButton", "Speakers"),
-    ("MapSpawn", "Room"),
-]
-ENGINE_PROPERTIES |= {
-    # lights, meshes, post-process, fog
-    "Mobility", "bHiddenInGame", "Intensity", "StaticMesh", "PostProcessSettings", "Settings", "bUnbound", "Priority",
-    "BlendWeight", "bEnabled", "FogDensity", "FogHeightFalloff", "FogMaxOpacity", "StartDistance", "FogInscatteringLuminance",
-    # the navigation's path, the walking body and its movement
-    "PathPoints", "RelativeRotation", "RelativeLocation", "ProjectileGravityScale", "bRotationFollowsVelocity",
-    "InitialSpeed", "MaxSpeed", "Velocity"}
-# Fields of the engine's own structures the kit reads or writes directly (the camera's and the
-# post-process settings, a mesh's bounds). The names of lpr_probe.lua's PP_INFO are added in step 4,
-# each with its "bOverride_" flag.
-ENGINE_FIELDS = {"AutoExposureBias", "bOverride_AutoExposureBias", "ColorGain", "bOverride_ColorGain",
-                 "ColorSaturation", "bOverride_ColorSaturation", "VignetteIntensity", "bOverride_VignetteIntensity",
-                 "Origin", "BoxExtent"}
-NATIVE_FUNCTIONS += [
-    "/Script/Engine.ActorComponent.GetOwner", "/Script/Engine.ActorComponent.Deactivate",
-    "/Script/Engine.SceneComponent.K2_GetComponentRotation", "/Script/Engine.SceneComponent.K2_GetComponentScale",
-    "/Script/Engine.StaticMesh.GetBounds", "/Script/Engine.PrimitiveComponent.GetNumMaterials",
-    "/Script/Engine.PrimitiveComponent.SetMaterialByName", "/Script/Engine.PrimitiveComponent.GetMaterialIndex",
-    "/Script/Engine.MaterialInstanceDynamic.K2_GetScalarParameterValue",
-    "/Script/Engine.KismetMaterialLibrary.GetScalarParameterValue", "/Script/Engine.KismetMaterialLibrary.SetScalarParameterValue",
-    "/Script/Engine.SkyLightComponent.SetIntensity",
-    "/Script/Engine.ExponentialHeightFogComponent.SetFogDensity", "/Script/Engine.ExponentialHeightFogComponent.SetFogHeightFalloff",
-    "/Script/Engine.ExponentialHeightFogComponent.SetFogMaxOpacity", "/Script/Engine.ExponentialHeightFogComponent.SetStartDistance",
-    "/Script/Engine.ExponentialHeightFogComponent.SetFogInscatteringColor",
-    "/Script/Engine.LocalFogVolumeComponent.SetRadialFogExtinction", "/Script/Engine.LocalFogVolumeComponent.SetHeightFogExtinction",
-    "/Script/Engine.LocalFogVolumeComponent.SetFogAlbedo",
-    "/Script/Engine.VOIPTalker.GetVoiceLevel",
-    "/Script/NavigationSystem.NavigationSystemV1.FindPathToLocationSynchronously",
-    "/Script/NavigationSystem.NavigationSystemV1.K2_GetRandomReachablePointInRadius",
-    "/Script/NavigationSystem.NavigationPath.GetPathLength", "/Script/NavigationSystem.NavigationPath.IsPartial",
-    "/Script/Engine.SkeletalMeshComponent.SetSkeletalMeshAsset", "/Script/Engine.SkinnedMeshComponent.SetSkinnedAssetAndUpdate",
-    "/Script/Engine.SkeletalMeshComponent.PlayAnimation", "/Script/Engine.SkeletalMeshComponent.SetPlayRate",
-    "/Script/Engine.SkeletalMeshComponent.IsPlaying",
-    "/Script/Engine.Actor.K2_GetRootComponent", "/Script/Engine.Actor.K2_SetActorLocation",
-    "/Script/Engine.Actor.K2_SetActorRotation", "/Script/Engine.Actor.SetActorScale3D",
-    "/Script/Engine.MovementComponent.SetUpdatedComponent", "/Script/Engine.MovementComponent.StopMovementImmediately",
-]
-NATIVE_OBJECTS += [
-    "/Script/Engine.Actor", "/Script/Engine.SceneComponent", "/Script/Engine.SkeletalMeshComponent",
-    "/Script/Engine.ProjectileMovementComponent", "/Script/Engine.PostProcessComponent", "/Script/Engine.PostProcessVolume",
-    "/Script/Engine.ExponentialHeightFogComponent", "/Script/Engine.LocalFogVolumeComponent",
-    "/Script/Engine.SpotLightComponent", "/Script/Engine.RectLightComponent", "/Script/Engine.DirectionalLightComponent",
-    "/Script/Engine.SkyLightComponent", "/Script/Engine.AmbientSound",
-    "/Script/Engine.Default__KismetMaterialLibrary", "/Script/NavigationSystem.Default__NavigationSystemV1",
-]
-ASSETS += [
-    # the body: the players' model, its walk, run and raised arms, the dark red skin, black, the ghost
-    "/Game/Character/Astronaut/Astronaut",
-    "/Game/Character/Astronaut/Animations/Body/Locomotion/AS_body_Walk_F",
-    "/Game/Character/Astronaut/Animations/Body/Locomotion/AS_Body_Run_F",
-    "/Game/Character/Astronaut/Animations/Body/Locomotion/As_Body_HandsUp",
-    "/Game/Skins/Dark/Body/M_Skin_Dark_Body_Red", "/Game/Skins/Dark/Body/M_Skin_Dark_Arms_Red",
-    "/Game/Skins/Dark/Body/M_Dark_Helmet_Red", "/Game/Other/Shaders/Materials/Mat_Basic",
-    "/Game/Character/Ghost/Astronaut_Ghost_Default", "/Game/Skins/Default/Ghost/M_Skin_Default_Ghost_Red",
-    "/Game/Character/Audio/MS_Step_Walk", "/Game/Character/Audio/MS_Step_Run", "/Game/Audio/Spatialization/Att_Step",
-    # darkness, smoke
-    "/Game/UI/Materials/Clt_Interface", "/Game/Items/Grenade/GrenadeFX/Mat_FX_RedWhite_Smoke",
-    "/Game/Items/Grenade/GrenadeFX/N_FX_BlueWhite_Particles2", "/Game/Items/Guns/NewNiagaraEmitter_System",
-    # the sounds tried
-    "/Game/Audio/Files/Effects/DramaticBoom", "/Game/World/MapCommunication/AlarmSound_01",
-    "/Game/Audio/Files/Effects/DeafSound", "/Game/Audio/Files/Effects/DeafHigh", "/Game/Audio/Files/Effects/Vent_lol",
-    "/Game/World/Tasks/Task_Vents/MS_Vents", "/Game/World/Tasks/Task_Machine/MS_EngineMachine",
-    "/Game/World/Bullet_Travel/MS_BulletImpact_Mug", "/Game/World/Bullet_Travel/MS_BulletImpact_Spark",
-    "/Game/Character/Audio/MS_Damge_Hit", "/Game/Character/Audio/MS_Fall", "/Game/Audio/Files/Weapons/Heavy_Shot",
-    "/Game/Audio/Files/Effects/Wind_tree_01",
-]
-CLASSES += [("Locked_Door_C", "/game/world/lockeddoor/locked_door"),
-            ("Door_Unlocker_C", "/game/world/lockeddoor/door_unlocker"),
-            ("Tuto_Mannequin_C", "/game/world/tutoroom/tuto_mannequin")]
 
 errors, notes = [], []
 def err(msg): errors.append(msg)
@@ -591,36 +505,15 @@ def main():
         for path in set(re.findall(r'"(/Script/[^"]+)"', src)):
             seen += 1
             if path.replace(":", ".") not in natives: err(f"{mod}.lua : objet natif non couvert par la vérification : {path}")
-        for name in set(re.findall(r'(?:Find(?:All|First)Of|every_of)\("([A-Za-z0-9_]+)"\)', src)):
+        for name in set(re.findall(r'Find(?:All|First)Of\("([A-Za-z0-9_]+)"\)', src)):
             if name.endswith("_C"): continue                 # a Blueprint class: CLASSES (step 3)
             seen += 1
             if name not in native_objs_short: err(f"{mod}.lua : classe du moteur non couverte par la vérification : {name}")
-    # The engine's own properties and structure fields are not in the game's index: each must at least
-    # be the name of a reflected field, which the game's executable holds as a string.
-    probe_src = sources.get("lpr_probe", "")
-    fields = set(ENGINE_FIELDS)
-    m = re.search(r'local PP_INFO = \{(.*?)\}', probe_src, re.S)
-    for name in (re.findall(r'"(\w+)"', m.group(1)) if m else []):
-        fields |= {name, "bOverride_" + name}
-    for name in set(re.findall(r'\b(?:put4?|read4)\(\s*\w+\s*,\s*"(\w+)"', probe_src)) | \
-                set(re.findall(r'(?:\bpp|cam_pp\(\w+\))\.(\w+)', probe_src)):
-        seen += 1
-        if name not in fields and name not in ENGINE_PROPERTIES:
-            err(f"lpr_probe.lua : champ du moteur non couvert par la vérification : {name}")
-    import gamedir
+    # The engine's own properties are not in the game's index: each must at least be the name of a
+    # reflected field, which the game's executable holds as a string.
     blob = open(os.path.join(gamedir.win64(), "LockdownProtocol-Win64-Shipping.exe"), "rb").read()
-    for name in sorted(ENGINE_PROPERTIES | fields):
+    for name in sorted(ENGINE_PROPERTIES):
         if name.encode("utf-8") + b"\x00" not in blob: err(f"champ du moteur inconnu de l'exécutable du jeu : {name}")
-    # The host's measuring kit runs only when config.txt asks for it: lpr_main.lua alone loads it,
-    # behind the hidden line "probe", which is no setting of the LPROLES tab.
-    for mod, src in sources.items():
-        if mod not in ("lpr_main", "lpr_probe") and "lpr_probe" in src: err(f"{mod}.lua : seul lpr_main.lua charge la sonde")
-    main_src = sources.get("lpr_main", "")
-    at = main_src.find('require("lpr_probe")')
-    if at >= 0 and not re.search(r'local probe = C\.hidden\("probe"\)\s*\n\s*if probe then\s*\n[^\n]*$', main_src[:at]):
-        err("lpr_main.lua : la sonde doit être chargée derrière la ligne cachée « probe » (C.hidden)")
-    if re.search(r'key = "probe"', open(os.path.join(SCRIPTS, "lpr_config.lua"), encoding="utf-8").read()):
-        err("lpr_config.lua : « probe » ne doit pas être un réglage de l'onglet LPROLES (C.DEFS)")
     menu_src = sources.get("lpr_menu", "")
     for ev in (EV_RIGHT, EV_LEFT, EV_COMMIT):
         if ev not in menu_src: err(f"lpr_menu.lua : nom d'evenement different du jeu : {ev}")

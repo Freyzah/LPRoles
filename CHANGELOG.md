@@ -2,7 +2,44 @@
 
 La section d'une version est reprise telle quelle sur sa page GitHub.
 
-## 0.16.0
+## 0.16.1
+
+Tout ce qui s'est accumulé depuis la 0.13.1, la dernière version publiée (le détail de chaque version, de la 0.14.0 à la 0.16.0, est dans CHANGELOG.md).
+
+- **Ton rôle sur l'écran de début de partie :** sous « EMPLOYEE » ou « DISSIDENT », l'écran d'ouverture du jeu affiche le rôle du mod (« TU ES MÉDECIN »).
+- **Écran de fin du Bouffon :** quand sa victoire termine la partie, l'écran de fin affiche « LE BOUFFON GAGNE » au lieu de « SESSION STOPPED ».
+- **Récapitulatif de la dernière partie,** dans l'onglet LPROLES (menu Échap), pour tous : comment elle s'est terminée, le rôle, le camp et le sort de chaque joueur, puis qui a fait quoi à qui, minute par minute. Il remplace les bandeaux des rôles de fin de partie, que le retour au lobby effaçait avant qu'on puisse les lire ; son réglage s'appelle « Récapitulatif de fin de partie » (groupe GÉNÉRAL).
+- **Statistiques** dans l'onglet LPROLES, sous le récapitulatif : victoires, éliminations et survies de chaque joueur présent, ce soir et depuis le début, et victoires par rôle. L'hôte les garde dans `statistiques.txt`, que les mises à jour ne touchent pas. Ne comptent pas : les parties arrêtées, d'entraînement, jouées avec les aides d'essai, à moins de deux joueurs, ou avec le récapitulatif de fin de partie coupé.
+- **Encyclopédie des rôles commune à tous,** dans le lobby : les flèches gauche et droite de l'ordinateur des tutoriels changent de rôle, et tout le monde voit la même page sur le grand écran (nom, camp, activé ou non, fonctionnement avec les réglages de l'hôte). Une vidéo en cours s'arrête, et ces flèches n'avancent ni ne reculent plus la vidéo de 10 secondes ; les autres boutons de l'ordinateur relancent les vidéos comme avant. Il faut que l'hôte ait le mod.
+- **Douze évènements aléatoires** pendant les parties, **actifs par défaut** (sauf la dernière navette) : l'hôte peut tous les couper d'un coup dans le groupe ÉVÈNEMENTS. Chacun y a aussi son interrupteur, et ses réglages dans son propre groupe (ÉV. RÉUNION, ÉV. CASSETTE…) :
+  - **Réunion d'urgence** : tout le monde est appelé en un lieu, chrono et machines arrêtés ; débat sous trêve, vote avec la touche de pouvoir, puis le désigné est fouillé et consigné. Son camp n'est jamais dit.
+  - **La cassette du corbeau** : une cassette anonyme donne deux ou trois noms, dont au moins un dissident. Celui qui la ramasse l'écoute seul ; glissée dans une radio, elle parle à tous.
+  - **Contrôle des armes** : annoncé 30 s à l'avance, un scan nomme à tous chaque porteur d'arme, main et sac.
+  - **Panne générale** : machines bloquées, caméras noires, radios muettes, jusqu'à ce que deux joueurs appuient ensemble sur deux boîtiers d'alarme éloignés, ou 75 s au plus.
+  - **Micro ouvert** : celui qui se tient au pupitre des caméras est entendu dans tout le vaisseau.
+  - **Colis prioritaire** : un colis à livrer à une balise lointaine ; livré, le chrono gagne 2 min, sinon il en perd 1. Son porteur brille et bipe.
+  - **Les morts savent** : seuls les morts voient la capsule de secours, et bipent là où ils flottent pour guider les vivants, ou les égarer. Trouvée : 2 min de plus au chrono.
+  - **Patate chaude** : une bombe passe de joueur en joueur au contact et explose au bout d'un temps secret. Elle ne tue pas, sauf réglage.
+  - **1, 2, 3, soleil !** : on bouge pendant la musique des radios, on se fige quand elle s'arrête ; qui bouge, frappe ou tire est épuisé.
+  - **Fuite de gaz** : une fuite dans un secteur occupé, une explosion 30 s plus tard, puis un air qui épuise.
+  - **Aimantés** : pendant 40 s, les joueurs trop proches se repoussent.
+  - **Dernière navette** (désactivée par défaut : elle peut finir la partie) : dans les 3 dernières minutes, deux places à bord. Deux employés font gagner les employés, un dissident fait gagner les dissidents, deux dissidents quittent le vaisseau.
+- **Groupe TEST :** « Simuler la victoire du Bouffon » (il faut être le Bouffon, rôle forcé, dans une partie en cours), « Déclencher un évènement » (n'importe lequel, même désactivé) et « ARRÊTER L'ÉVÈNEMENT ».
+- **Nouveau réglage personnel** « Sons des évènements », dans MES RÉGLAGES. Ces sons sont provisoires.
+- Le bâillon du Bâillonneur ne raccourcit plus un bâillon déjà en cours.
+- **Corrections propres à la 0.16.1 :**
+  - un joueur dont la mort est déjà en route (poison, Liés, corps nettoyé relevé) ne peut plus lancer de pouvoir en attendant (envol, rêve, cachette…) : le jeu aurait ignoré sa mort ;
+  - un corps nettoyé que quelqu'un relève quand même est retué une seconde fois si la première ne prend pas ;
+  - un joueur recruté pendant la protection de l'Ange gardien est compté tout de suite : une mort au même moment ne termine plus la partie à tort ;
+  - la fin de la protection de l'Ange gardien ne relance plus le test de fin de partie quand la partie est déjà en train de finir ;
+  - après un retour au menu ou un changement de carte, le mod ne touche plus aux marques, lumières, sons et sirènes laissés par la partie précédente (risque de plantage) ;
+  - un évènement qui cherche un objet sans données ne risque plus de faire planter le jeu ;
+  - Aimantés demande moins de calculs ;
+  - la préparation des sons, faite la première fois qu'un son est joué, est beaucoup plus rapide.
+- **Tous les joueurs doivent passer à la 0.16.1** (le mod se met à jour tout seul au lancement du jeu) : une version d'avant la 0.16.0 ne voit pas les évènements.
+- **Si ta version est plus ancienne que la 0.9.0,** elle ne sait pas se mettre à jour : installe la 0.16.1 une dernière fois à la main, jeu fermé, avec l'archive complète que l'hôte t'envoie. Les versions suivantes arriveront toutes seules.
+
+## 0.16.0 (publiée avec la 0.16.1)
 
 - **Douze nouveaux évènements aléatoires** remplacent les cinq de la 0.15.0, qui ne faisaient que copier des pouvoirs de rôles :
   - **Réunion d'urgence** : tout le monde est appelé en un lieu, chrono et machines arrêtés ; débat sous trêve, vote avec la touche de pouvoir, puis le désigné est fouillé et consigné. Son camp n'est jamais dit.
@@ -22,28 +59,28 @@ La section d'une version est reprise telle quelle sur sa page GitHub.
 - **Nouveau réglage personnel** « Sons des évènements », dans MES RÉGLAGES. Ces sons sont provisoires.
 - **Tous les joueurs doivent passer à la 0.16.0** : une version plus ancienne ne voit pas les évènements.
 
-## 0.15.1 (non publiée)
+## 0.15.1 (publiée avec la 0.16.1)
 
 - **Encyclopédie des rôles commune à tous :** les **flèches gauche et droite de l'ordinateur des tutoriels** (ses propres boutons, que chacun peut presser) changent de rôle, et tout le monde voit la même page sur le grand écran : on peut présenter les rôles devant tout le monde. Une vidéo en cours s'arrête (dans le jeu, ces flèches avançaient ou reculaient la vidéo de 10 secondes) ; les autres boutons de l'ordinateur relancent les vidéos comme avant. Les touches du mod ne tournent plus les pages. Il faut que l'hôte ait le mod.
 - **Le texte tient sur le grand écran :** la taille de la police s'adapte à chaque page (elle était beaucoup trop grande, et la page coupée).
 
-## 0.15.0 (non publiée)
+## 0.15.0 (publiée avec la 0.16.1)
 
 - **Encyclopédie des rôles dans le lobby :** près de l'ordinateur des tutoriels ou de son grand écran, la touche de pouvoir affiche le rôle suivant et la touche « consommer » le précédent : nom, camp, activé ou non par l'hôte, et fonctionnement avec les réglages de l'hôte. Chacun feuillette de son côté ; les vidéos du jeu ne sont pas touchées.
 - **Évènements aléatoires** (groupe ÉVÈNEMENTS de l'onglet LPROLES, actifs par défaut) : de temps en temps pendant une partie, une panne de radio (micros coupés), un grand échange (deux joueurs au hasard changent de place), des soins pour tous, les morts qui se montrent, ou une fuite d'informations (le nombre de dissidents en vie). Chacun se coupe ou se règle ; le groupe TEST peut en déclencher un.
 - **Statistiques** dans l'onglet LPROLES, sous le récapitulatif : victoires, éliminations et survies de chaque joueur présent, ce soir et depuis le début, et victoires par rôle. L'hôte les garde dans `statistiques.txt`, que les mises à jour ne touchent pas. Ne comptent pas : les parties arrêtées, d'entraînement, jouées avec les aides d'essai, à moins de deux joueurs, ou avec le récapitulatif de fin de partie coupé.
 - Le bâillon du Bâillonneur ne raccourcit plus un bâillon déjà en cours.
 
-## 0.14.2 (non publiée)
+## 0.14.2 (publiée avec la 0.16.1)
 
 - **Plus de bandeaux avec les rôles à la fin de la partie :** le retour au lobby les effaçait avant qu'on puisse les lire. Le récapitulatif de l'onglet LPROLES les remplace ; son réglage s'appelle maintenant « Récapitulatif de fin de partie » (groupe GÉNÉRAL).
 - **Essai de la victoire du Bouffon :** un second clic pendant que la victoire est en cours n'affiche plus « TEST : IL FAUT ÊTRE LE BOUFFON ».
 
-## 0.14.1 (non publiée)
+## 0.14.1 (publiée avec la 0.16.1)
 
 - **Essai sans partenaire :** dans l'onglet LPROLES, groupe TEST, « Simuler la victoire du Bouffon » déclenche sa victoire comme si un employé l'avait tué : bandeau, puis écran de fin et récapitulatif. Il faut être le Bouffon (rôle forcé) dans une partie en cours.
 
-## 0.14.0 (non publiée)
+## 0.14.0 (publiée avec la 0.16.1)
 
 - **Ton rôle sur l'écran de début de partie :** sous « EMPLOYEE » ou « DISSIDENT », l'écran d'ouverture du jeu affiche le rôle du mod (« TU ES MÉDECIN »). Les bandeaux habituels suivent comme avant.
 - **Écran de fin du Bouffon :** quand sa victoire termine la partie, l'écran de fin affiche « LE BOUFFON GAGNE » au lieu de « SESSION STOPPED ».

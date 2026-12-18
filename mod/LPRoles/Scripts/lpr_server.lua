@@ -60,6 +60,7 @@ local function fresh_game_fields(P)
     P.mimic, P.skin_original = nil, nil
     P.hiding = nil                 -- Clandestin: { loc, aim, yaw, real, since, ends }
     P.undoing = nil
+    P.dying_until = nil            -- a death asked by a poison, a bond or a raise undone: no power until it comes
     P.cleaned = false              -- this dead player's body was removed by the Nettoyeur
     P.recharges, P.recharged_at = 0, nil       -- uses got back with an item, and when the last one was asked
     P.jar_wait = nil               -- a jar was asked to be emptied: { role, code, ends }
@@ -536,6 +537,13 @@ local function start_spirit(P, now)
     return true
 end
 
+-- A death asked and not come yet (a random event's ctx.kill, a poison, a bond, a raise undone):
+-- no power starts meanwhile. A Fée's flight or a Rêveur's dream makes the player a ghost on
+-- their machine, and the game ignores a death asked then.
+local function death_pending(P)
+    return EV.dying(P) or (P.dying_until ~= nil and U.now() < P.dying_until)
+end
+
 -- Both eyes kept closed for the configured time: the Rêveur's gesture, the only power still
 -- started with the eyes (all the others are on the power key, see on_power). Closing both eyes
 -- locks them shut: when the gesture starts something, the player's machine is told to open
@@ -543,8 +551,9 @@ end
 local function on_eyes_held(P)
     if not game.active or P.role ~= "dreamer" or P.dreaming or not G.is_alive(P.mec) then return end
     -- a random event that holds the role powers (the meeting's truce, its consigne) routes the
-    -- power key, which the eyes go round: neither a dream nor a recharge then
-    if EV.powers_held(P) then return tell(P, "SFX", "fail") end
+    -- power key, which the eyes go round: neither a dream nor a recharge then; nor while a
+    -- death is on its way (death_pending)
+    if EV.powers_held(P) or death_pending(P) then return tell(P, "SFX", "fail") end
     local started = false
     if P.charges >= 1 then
         started = start_dream(P)
@@ -651,6 +660,7 @@ local function tick_poison(T, now)
     end_hide(T, "poison")
     tell(T, "MSG", "POISON_DEAD")
     T.death_cause = "poison"
+    T.dying_until = now + 3                    -- no flight nor dream meanwhile (death_pending)
     U.log("Empoisonneur : le poison tue %s", G.player_name(T.mec))
     -- as for the Liés: asked a second time if the first request found the player still a ghost
     -- on their machine, never once they have died of it
@@ -790,13 +800,23 @@ local function tick_feed(P, now)
 end
 
 -- A cleaned body brought back anyway (a player without the mod can still reach it): dead again.
+-- No power from the raise on (death_pending): a flight or a dream started meanwhile would make
+-- the game ignore that death, which is asked once more at 1.8 s if the first request did not
+-- make them die (as for the Liés).
 local function undo_revival(P)
+    local asked = U.now()
+    P.dying_until = asked + 3
     U.after(0.3, "corps nettoyé", function()
         if not game.active or not U.valid(P.mec) or not G.is_alive(P.mec) then return end
         P.undoing = true                       -- not a new death for the other roles
         U.tcall(P.mec, "Death", U.get(P.mec, "Net Orientation", 0.0) + 0.0, true)
         U.after(1.0, "corps nettoyé", function() if game.active then broadcast("CLEAN", idx(P)) end end)
         U.log("Nettoyeur : %s, dont le corps avait disparu, ne peut pas revenir", G.player_name(P.mec))
+    end)
+    U.after(1.8, "corps nettoyé (second essai)", function()
+        if (P.died_at and P.died_at >= asked) or not game.active or not U.valid(P.mec) or not G.is_alive(P.mec) then return end
+        P.undoing = true
+        U.tcall(P.mec, "Death", U.get(P.mec, "Net Orientation", 0.0) + 0.0, true)
     end)
 end
 
@@ -868,6 +888,9 @@ local function convert(T, msg)
     end
     U.tcall(T.mec, "Set Player Role", G.ROLE_DISSIDENT)
     G.array_remove(gm, "Innocents", T.mec)
+    -- while the game's end is protected, tick_guard writes it back in this same tick, not up to
+    -- 0.5 s later: a death meanwhile would find the list without this living player
+    game.guard_now = true
     if not G.array_add(gm, "Hackers", T.mec) then
         U.log("La liste des dissidents du jeu n'a pas pu être mise à jour pour %s", G.player_name(T.mec))
     end
@@ -1340,6 +1363,8 @@ local function on_power(P)
     if not G.is_alive(P.mec) then return refuse(P) end
     -- eyes shut by the Hypnotiseur: no power either
     if P.hypno_until and now < P.hypno_until then return refuse(P) end
+    -- its death asked, not come yet: no flight, no hiding (death_pending)
+    if death_pending(P) then return refuse(P) end
     if role == "stowaway" then
         if not P.hiding then
             start_hide(P, now)
@@ -1478,7 +1503,8 @@ local function tick_guard(now)
             if T.camp ~= "employee" then out[#out + 1] = T.mec end
         end)
         G.array_drop(gm, "Innocents", out)
-        U.tcall(gm, "End on Death")                -- the game's own test, with its real list again
+        -- the game's own test, with its real list again (not when the game already ends)
+        if game.active and not game.ending then U.tcall(gm, "End on Death") end
         U.log("Ange gardien : protection de la fin de partie levée, la liste du jeu est comme avant")
     end
 end
@@ -1518,6 +1544,7 @@ local function link_death(P)
     -- asked once more a little later - only if the first request did not make them die (a
     -- protégé raised by an Ange gardien must not be killed a second time).
     local asked = U.now()
+    Q.dying_until = asked + 3                  -- no flight nor dream meanwhile (death_pending)
     local function kill()
         if Q.died_at and Q.died_at >= asked then return end
         if game.active and U.valid(Q.mec) and G.is_alive(Q.mec) then
@@ -1596,7 +1623,7 @@ local function on_death(P)
     -- that eyes closed just before dying do not count as a gesture afterwards.
     P.eye, P.closed_since, P.hold_fired = G.EYE_OPEN, nil, true
     stop_act(P)
-    P.hypno_until = nil
+    P.hypno_until, P.dying_until = nil, nil
     if P.vision_until then
         P.vision_until = nil
         tell(P, "MEDIUM", 0, 0)

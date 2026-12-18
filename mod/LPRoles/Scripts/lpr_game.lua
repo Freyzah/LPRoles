@@ -202,6 +202,46 @@ function G.local_mec()
     return nil
 end
 
+-- ---------------------------------------------------------------- the world
+-- When the map is left (back to the menu, a host gone, a map loaded again), the engine frees
+-- every object of the old world. A handle kept from it then points at freed memory: any call on
+-- it, or with it as an argument, can kill the game, pcall or not. What the mod kept in a world
+-- is therefore only touched while that world is still the one this machine is in.
+
+-- Seconds since the world of `ctx` (a live object of it; the local controller by default) began:
+-- 0 again in every new world, even for the same map loaded again. nil when it cannot be read.
+local world_statics = nil
+function G.world_clock(ctx)
+    ctx = ctx or G.local_pc()
+    if not U.valid(world_statics) then world_statics = StaticFindObject("/Script/Engine.Default__GameplayStatics") end
+    local gs = world_statics
+    if not (U.valid(ctx) and U.valid(gs)) then return nil end
+    local ok, t = pcall(function() return gs:GetRealTimeSeconds(ctx) end)
+    return ok and tonumber(t) or nil
+end
+
+-- The world this machine is in now, to tell later whether it is still the same one: its local
+-- controller and the world's clock. nil without a controller.
+function G.world_mark()
+    local pc = G.local_pc()
+    if not pc then return nil end
+    return { pc = U.key(pc), t = G.world_clock(pc) }
+end
+
+-- False once the world `mark` was taken in is gone: no controller any more, another one, or a
+-- clock gone back (a new world, where the controller may even come back at the same address).
+-- The mark follows the clock. Nothing kept from a gone world is called, checked or destroyed:
+-- it is only forgotten.
+function G.same_world(mark)
+    if not mark then return true end
+    local pc = G.local_pc()
+    if not pc or U.key(pc) ~= mark.pc then return false end
+    local t = G.world_clock(pc)
+    if t and mark.t and t < mark.t then return false end
+    mark.t = t or mark.t
+    return true
+end
+
 -- ---------------------------------------------------------------- items
 -- Reads a Str_Item property: returns the item's asset name (or nil) and its state value.
 local function read_item(mec, prop)

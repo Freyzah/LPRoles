@@ -46,16 +46,24 @@ local function read_wav(d)
 end
 
 -- `count` frames from frame `first` on (the first frame is 0), each multiplied by gain(i),
--- i going from 0 to count - 1. 16-bit samples.
+-- i going from 0 to count - 1. 16-bit samples, read and written 256 frames at a time.
 local function scaled(fmt, samples, first, count, gain)
     local per = fmt.align // 2                           -- samples in a frame (one per channel)
-    local parts, pos = {}, first * fmt.align + 1
-    for i = 0, count - 1 do
-        local g = gain(i)
-        for _ = 1, per do
-            parts[#parts + 1] = string.pack("<i2", math.floor(string.unpack("<i2", samples, pos) * g + 0.5))
-            pos = pos + 2
+    local parts, pos, i = {}, first * fmt.align + 1, 0
+    while i < count do
+        local k = math.min(256, count - i)
+        local f = "<" .. string.rep("i2", k * per)
+        local v = { string.unpack(f, samples, pos) }
+        local j = 1
+        for m = 0, k - 1 do
+            local g = gain(i + m)
+            for _ = 1, per do
+                v[j] = math.floor(v[j] * g + 0.5)
+                j = j + 1
+            end
         end
+        parts[#parts + 1] = string.pack(f, table.unpack(v, 1, k * per))
+        pos, i = pos + k * fmt.align, i + k
     end
     return table.concat(parts)
 end
