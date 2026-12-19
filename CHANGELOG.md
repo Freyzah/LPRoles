@@ -2,6 +2,11 @@
 
 La section d'une version est reprise telle quelle sur sa page GitHub.
 
+## 0.16.2
+
+- **Un gel du jeu évité au début des parties.** Le terminal d'analyse des plantes du jeu pouvait chercher sans fin une dernière demande impossible à trouver : le jeu se figeait pour de bon quelques secondes après la distribution des rôles. Cela vient du jeu lui-même, avec ou sans le mod, quand la règle « Samples to analysis » vaut 6 (sa valeur par défaut, environ 1 partie sur 100) ou 8 (environ 6 sur 100). Le mod de l'hôte arrête maintenant cette recherche : la partie continue, avec une analyse de moins à faire. Les réglages de la partie ne changent pas.
+- Il suffit que l'hôte ait la 0.16.2 : un joueur resté en 0.16.1 joue normalement, avec seulement un message qui signale la différence de version.
+
 ## 0.16.1
 
 Tout ce qui s'est accumulé depuis la 0.13.1, la dernière version publiée (le détail de chaque version, de la 0.14.0 à la 0.16.0, est dans CHANGELOG.md).

@@ -1,4 +1,4 @@
-version 0.16.1
+version 0.16.2
 20722 Scripts/lpr_audio.lua
 19141 Scripts/lpr_book.lua
 66365 Scripts/lpr_client.lua
@@ -28,7 +28,7 @@ version 0.16.1
 9814 Scripts/lpr_recap.lua
 12219 Scripts/lpr_roletext.lua
 4435 Scripts/lpr_screens.lua
-124541 Scripts/lpr_server.lua
+126587 Scripts/lpr_server.lua
 13087 Scripts/lpr_sound.lua
 8531 Scripts/lpr_stats.lua
 28795 Scripts/lpr_strings.lua

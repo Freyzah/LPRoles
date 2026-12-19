@@ -1,6 +1,6 @@
 # LPRoles — rôles supplémentaires pour LOCKDOWN Protocol
 
-Version 0.16.1, **jamais lancée en jeu**, préparée pour être publiée sur GitHub (https://github.com/Freyzah/LPRoles). Avant elle, la dernière version publiée est la 0.13.1 : c'est elle que reçoit la mise à jour automatique tant que la 0.16.1 n'est pas publiée. Ce document décrit la 0.16.1.
+Version 0.16.2, **jamais lancée en jeu**, pas encore publiée sur GitHub (https://github.com/Freyzah/LPRoles). La dernière version publiée est la 0.16.1, jouée à 7 le 19 décembre 2026 : c'est elle que reçoit la mise à jour automatique tant que la 0.16.2 n'est pas publiée. Ce document décrit la 0.16.2.
 
 À partir de la 0.9.0, le mod se met à jour tout seul au lancement du jeu (voir « Mise à jour automatique »). Vos amis installent la 0.9.0 une dernière fois à la main, avec l'archive complète `LPRoles-<version>-pour-les-joueurs.zip` (ou celle de la 0.9.0, qui se mettra à jour seule).
 
@@ -72,6 +72,7 @@ Version 0.16.1, **jamais lancée en jeu**, préparée pour être publiée sur Gi
 - **0.15.1** : encyclopédie commune à tous, tournée avec les flèches de l'ordinateur des tutoriels ; police adaptée à l'écran. **Jamais lancée en jeu.** Installée le 22 octobre (jeu fermé), pas publiée.
 - **0.16.0** : douze nouveaux évènements aléatoires remplacent les cinq de la 0.15.0, sur un nouveau socle (groupe ÉVÈNEMENTS, plus un groupe ÉV. par évènement) ; réglage personnel « Sons des évènements ». **Jamais lancée en jeu.** Installée le 22 octobre (jeu fermé), pas publiée.
 - **0.16.1** : corrections (aucun pouvoir pendant une mort déjà en route, second essai pour retuer un corps nettoyé relevé, recrutement pendant la protection de l'Ange gardien, plus aucun appel sur les objets d'une carte quittée, Aimantés plus léger, sons préparés plus vite), et tout ce qui s'est accumulé depuis la 0.13.1 (0.14.0 à 0.16.0). Préparée pour la publication, avec une section du journal des versions qui reprend le tout. **Jamais lancée en jeu.**
+- **0.16.2** : le gel du jeu pendant le tirage des analyses de plantes (un défaut du jeu, avec ou sans le mod) est évité par le mod de l'hôte. **Jamais lancée en jeu.**
 
 ## Ce qui est installé
 

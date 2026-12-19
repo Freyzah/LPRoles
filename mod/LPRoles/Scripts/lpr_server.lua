@@ -2629,6 +2629,41 @@ local function tick(now)
     if game.announced then U.try("évènements", EV.tick, now) end
 end
 
+-- ---------------------------------------------------------------- the plant analysis draw
+-- A fault of the game itself, with no role or event in it: the analysis terminal (Analysis_PC,
+-- ubergraph 0x0845) draws its requests one at a time, in a loop, until "List Step" passes "List
+-- Size", and never takes the same one twice. The last one must be one of the five that count for
+-- one step: when the five are already in the list, nothing can be drawn any more and the game
+-- freezes for good. It takes a size of 6 (the game's default) or 8, about 1 and 6 games in 100.
+-- The hook runs after each draw, inside that loop, on the host: the same step drawn DRAWS.MAX
+-- times over means no request is left (missing one that is there, so many times: never), and a
+-- size of 0 ends the loop. The terminal keeps the requests drawn so far: one fewer to analyse.
+-- The size serves nowhere else.
+local DRAWS = { MAX = 200, PATH = "/Game/World/Tasks/Task_Plants/Analysis_PC/Analysis_PC.Analysis_PC_C" }
+
+function DRAWS.start()
+    DRAWS.step, DRAWS.n, DRAWS.told = nil, 0, false
+end
+DRAWS.start()
+
+function DRAWS.on_draw(ctx)
+    local pc = ctx:get()
+    local step = U.get(pc, "List Step", nil)
+    if type(step) ~= "number" then return end
+    if DRAWS.step == nil then
+        U.log("Analyses des plantes : tirage surveillé (taille %s)", tostring(U.get(pc, "List Size", "?")))
+    end
+    if step ~= DRAWS.step then DRAWS.step, DRAWS.n = step, 0 end
+    DRAWS.n = DRAWS.n + 1
+    if DRAWS.n < DRAWS.MAX then return end
+    local ok = U.set(pc, "List Size", 0)
+    if not DRAWS.told then                     -- once: should the game go on looping, no endless journal
+        DRAWS.told = true
+        U.log("Analyses des plantes : plus aucune demande possible, %s",
+            ok and "tirage arrêté (gel du jeu évité)" or "tirage impossible à arrêter")
+    end
+end
+
 -- ---------------------------------------------------------------- hooks
 local function hook(class_path, fname, fn)
     U.hook(G.fn_path(class_path, fname), fn)
@@ -2713,7 +2748,11 @@ function Sv.install()
         local P = player(ctx:get(), false)
         if P then U.try("vie des joueurs", on_vitals, P, v - N.REPORT) end
     end)
-    hook(G.PATH_GM, "Select Game Roles", function() on_game_start() end)
+    hook(G.PATH_GM, "Select Game Roles", function()
+        DRAWS.start()                          -- the terminal draws its list a second later or more
+        on_game_start()
+    end)
+    hook(DRAWS.PATH, "Generate Item State", DRAWS.on_draw)
     hook(G.PATH_GM, "End Game", function(_, win, force)
         local ok_w, w = pcall(function() return win:get() end)
         local ok_f, f = pcall(function() return force:get() end)

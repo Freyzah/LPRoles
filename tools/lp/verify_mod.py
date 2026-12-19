@@ -39,7 +39,9 @@ DUMPS = {"Mec": "Character__Mec", "GM": "Gameplay__GM", "HUD": "UI__Game__W_inGa
          "BatteryCharger": "World__BatteryCharger__BatteryCharger", "Centrifuge": "World__Tasks__Task_Plants__Centrifuge",
          "Mixer": "World__Tasks__Task_Plants__Mixer", "Analyzer": "World__Tasks__Task_Plants__Analyzer",
          "FilterCleaner": "World__Tasks__Task_Vents__FilterCleaner__FilterCleaner",
-         "ContainerCleaner": "World__Tasks__Task_Plants__ContainerCleaner"}
+         "ContainerCleaner": "World__Tasks__Task_Plants__ContainerCleaner",
+         # the plant analysis draw, watched (lpr_server.lua, DRAWS)
+         "AnalysisPC": "World__Tasks__Task_Plants__Analysis_PC__Analysis_PC"}
 
 EV_RIGHT = "BndEvt__W_Settings_Selection_ButtonR_K2Node_ComponentBoundEvent_5_OnButtonPressedEvent__DelegateSignature"
 EV_LEFT = "BndEvt__W_Settings_Selection_ButtonL_K2Node_ComponentBoundEvent_4_OnButtonPressedEvent__DelegateSignature"
@@ -51,6 +53,7 @@ TUTO_RIGHT = "BndEvt__PC_tuto_Button Right_K2Node_ComponentBoundEvent_4_Button P
 
 # (owner, name, parameter count, required flags)
 FUNCTIONS = [
+    ("AnalysisPC", "Generate Item State", 1, "Pure"),
     ("Mec", "Net Eye State", 1, "Server"), ("Mec", "Net Set Stance", 1, "Server"),
     ("Mec", "All Update Locomotion", 4, "Multicast"), ("Mec", "Net Update Locomotion", 4, "Server"),
     ("Mec", "Net Take Item", 3, "Server"), ("Mec", "Take Item", 3, "Client"),
@@ -161,6 +164,7 @@ PROPERTIES = [
 # ---------------------------------------------------------------- random events: the frame (lpr_ev*.lua)
 PROPERTIES += [
     ("GM", "Game Time"),
+    ("AnalysisPC", "List Size"), ("AnalysisPC", "List Step"),
     ("Mec", "Net Location"), ("Mec", "Net Can Interact"), ("Mec", "Exhausted"), ("Mec", "Vignette Color"),
     ("Mec", "Camera Shake Intensity"), ("Mec", "Bag State"), ("Mec", "Bag Item"),
     ("ItemSlot", "Locked"), ("ItemSlot", "Item In"), ("ItemSlot", "Item Data"), ("ItemSlot", "Item State"),
