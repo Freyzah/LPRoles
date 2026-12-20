@@ -2655,13 +2655,11 @@ function DRAWS.on_draw(ctx)
     end
     if step ~= DRAWS.step then DRAWS.step, DRAWS.n = step, 0 end
     DRAWS.n = DRAWS.n + 1
-    if DRAWS.n < DRAWS.MAX then return end
+    if DRAWS.n < DRAWS.MAX or DRAWS.told then return end
+    DRAWS.told = true                          -- one try: should the game go on looping, no endless journal
     local ok = U.set(pc, "List Size", 0)
-    if not DRAWS.told then                     -- once: should the game go on looping, no endless journal
-        DRAWS.told = true
-        U.log("Analyses des plantes : plus aucune demande possible, %s",
-            ok and "tirage arrêté (gel du jeu évité)" or "tirage impossible à arrêter")
-    end
+    U.log("Analyses des plantes : plus aucune demande possible, %s",
+        ok and "tirage arrêté (gel du jeu évité)" or "tirage impossible à arrêter")
 end
 
 -- ---------------------------------------------------------------- hooks

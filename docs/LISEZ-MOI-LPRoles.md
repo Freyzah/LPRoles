@@ -1,6 +1,6 @@
 # LPRoles — rôles supplémentaires pour LOCKDOWN Protocol
 
-Version 0.16.2, **jamais lancée en jeu**, pas encore publiée sur GitHub (https://github.com/Freyzah/LPRoles). La dernière version publiée est la 0.16.1, jouée à 7 le 19 décembre 2026 : c'est elle que reçoit la mise à jour automatique tant que la 0.16.2 n'est pas publiée. Ce document décrit la 0.16.2.
+Version 0.16.2, **jamais lancée en jeu**, publiée sur GitHub (https://github.com/Freyzah/LPRoles) le 20 décembre 2026 : c'est elle que reçoit la mise à jour automatique. Avant elle, la 0.16.1 a été jouée à 7 le 19 décembre 2026. Ce document décrit la 0.16.2.
 
 À partir de la 0.9.0, le mod se met à jour tout seul au lancement du jeu (voir « Mise à jour automatique »). Vos amis installent la 0.9.0 une dernière fois à la main, avec l'archive complète `LPRoles-<version>-pour-les-joueurs.zip` (ou celle de la 0.9.0, qui se mettra à jour seule).
 
